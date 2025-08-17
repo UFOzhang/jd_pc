@@ -1,6 +1,9 @@
 <template>
   <div class="search-container">
-    <img class="logo" src="../../../assets/imgs/search/jd_logo.png" alt="京东logo">
+    <a href="./">
+        <img class="logo" src="../../../assets/imgs/search/jd_logo.png" alt="京东logo">
+    </a>
+
 
     <!-- 将搜索框和热词包裹在一个容器中 -->
     <div class="search-area">

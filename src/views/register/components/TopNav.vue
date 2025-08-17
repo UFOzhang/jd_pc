@@ -1,7 +1,10 @@
 <template>
   <div class="top-nav">
     <div class="nav-content">
-      <img src="../../../assets/imgs/search/jd_logo.png" alt="">
+      <a href="./">
+         <img src="../../../assets/imgs/search/jd_logo.png" alt="" >
+      </a>
+
       <h3>欢迎注册</h3>
     </div>
     <span>已有账号？<a href="">请登录</a></span>

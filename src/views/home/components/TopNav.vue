@@ -11,9 +11,10 @@
 
     <!-- 右侧导航 -->
     <div class="right-section">
-      <a v-for="item in navItems" :key="item.text" :href="item.link" class="nav-item">
+      <a v-for="item in navItems" :key="item.text" :href="item.link" class="nav-item" @click="handleNavClick(item)">
         <i v-if="item.icon" :class="item.icon"></i>
-        {{ item.text }}
+        <span v-if="item.isCart">购物车({{ cartStore.totalCount }})</span>
+        <span v-else>{{ item.text }}</span>
       </a>
     </div>
     <!-- 登录弹窗组件 -->
@@ -25,6 +26,7 @@
 import { ref } from 'vue';
 import LoginDialog from '@/components/login/LoginDialog.vue';
 import router from '@/router';
+import { useCartStore } from '@/stores/cart';
 const dialogVisible = ref(false);
 
 const handleLoginClick = () => {
@@ -36,8 +38,18 @@ const goRegister=()=>{
   router.push('./register')
 }
 
+// 处理导航点击
+const handleNavClick = (item) => {
+  if (item.link && item.link !== '#') {
+    router.push(item.link)
+  }
+}
+
+// 使用购物车store
+const cartStore = useCartStore()
+
 const navItems = ref([
-  { text: '购物车', link: '#', icon: 'iconfont icon-cart' },
+  { text: '购物车', link: '/cart', icon: 'iconfont icon-cart', isCart: true },
   { text: '我的订单', link: '#' },
   { text: '我的京东', link: '#' },
   { text: '企业采购', link: '#' },

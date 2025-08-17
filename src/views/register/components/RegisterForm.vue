@@ -90,7 +90,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
-
+import router from '@/router'
 // 步骤控制
 const currentStep = ref(1)
 
@@ -200,6 +200,7 @@ const prevStep = () => {
 // 完成注册
 const goToLogin = () => {
   ElMessage.success('即将跳转到登录页面')
+  router.push('./login')
 }
 
 onMounted(() => {

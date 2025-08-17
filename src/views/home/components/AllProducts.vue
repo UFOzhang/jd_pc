@@ -11,12 +11,24 @@
     <div class="tab-content">
       <transition name="fade" mode="out-in">
         <div v-show="activeTab === 1" class="content-section">
-          <h3>心选秒杀专区</h3>
           <div class="grid-container">
-            <div class="grid-item" v-for="(item, index) in 15" :key="index">
-              {{ index + 1 }}
+            <div class="grid-item" v-for="(item, index) in items" :key="index" @click="goToDetail(item)">
+              <!-- {{ index + 1 }} -->
+              <img :src="item.url" alt="">
+              <p>{{ item.title }}</p>
+              <div class="group_type">
+                <span class="cityType">{{ item.cityType }}</span>
+                <span class="fromType">{{ item.fromType }}</span>
+              </div>
+              <div class="group_add">
+                <div class="price">￥{{ item.price }}</div>
+                <div class="add" @click="addToCart(item, $event)" :class="{ 'animate': item.animating }">+</div>
+              </div>
+
             </div>
+
           </div>
+
         </div>
       </transition>
 
@@ -39,18 +51,78 @@
 
 <script setup>
 import { ref } from 'vue';
-
+import { ElMessage } from 'element-plus'
+import { useCartStore } from '@/stores/cart'
 const activeTab = ref(1);
-
+// 路由
+import { useRouter } from 'vue-router'
+const router = useRouter()
+import proCard1 from '@/assets/imgs/product_sorts/pro_img1.png'
+import proCard2 from '@/assets/imgs/product_sorts/pro_img2.png'
+import proCard3 from '@/assets/imgs/product_sorts/pro_img3.png'
+import proCard4 from '@/assets/imgs/product_sorts/pro_img4.png'
+const items = [
+  { id: 1, url: proCard1, title: '倍内菲全价狗粮鸭肉梨配方黑金贝内菲蓓培雷冻干金标主厨金毛边牧通用犬  经典鸭肉梨犬粮12kg', price: '599.00', cityType: '京东物流', fromType: '京东超市', },
+  { id: 2, url: proCard2, title: '言觉板栗蜜薯10斤红薯西瓜红 新鲜现挖沙地蜜薯小香薯河南地瓜山芋 红薯 精选5斤装', price: '20.80', cityType: '京东物流', fromType: '京东超市', },
+  { id: 3, url: proCard3, title: '兰蔻【返30元券】小黑瓶滤镜水尝鲜盒', price: '79.00', cityType: '京东物流', fromType: '京东超市', },
+  { id: 4, url: proCard4, title: '兰蔻全新超修小黑瓶精华115ml抗老维稳护肤品套装七夕情人节礼物', price: '1049.00', cityType: '京东物流', fromType: '京东超市', },
+  { id: 5, url: proCard1, title: '倍内菲全价狗粮鸭肉梨配方黑金贝内菲蓓培雷冻干金标主厨金毛边牧通用犬  经典鸭肉梨犬粮12kg', price: '25.50', cityType: '京东物流', fromType: '京东超市', },
+  { id: 6, url: proCard1, title: '倍内菲全价狗粮鸭肉梨配方黑金贝内菲蓓培雷冻干金标主厨金毛边牧通用犬  经典鸭肉梨犬粮12kg', price: '599.00', cityType: '京东物流', fromType: '京东超市', },
+  { id: 7, url: proCard2, title: '倍内菲全价狗粮鸭肉梨配方黑金贝内菲蓓培雷冻干金标主厨金毛边牧通用犬  经典鸭肉梨犬粮12kg', price: '20.80', cityType: '京东物流', fromType: '京东超市', },
+  { id: 8, url: proCard1, title: '倍内菲全价狗粮鸭肉梨配方黑金贝内菲蓓培雷冻干金标主厨金毛边牧通用犬  经典鸭肉梨犬粮12kg', price: '20.80', cityType: '京东物流', fromType: '京东超市', },
+  { id: 9, url: proCard1, title: '倍内菲全价狗粮鸭肉梨配方黑金贝内菲蓓培雷冻干金标主厨金毛边牧通用犬  经典鸭肉梨犬粮12kg', price: '1049.00', cityType: '京东物流', fromType: '京东超市', },
+  { id: 10, url: proCard1, title: '倍内菲全价狗粮鸭肉梨配方黑金贝内菲蓓培雷冻干金标主厨金毛边牧通用犬  经典鸭肉梨犬粮12kg', price: '25.50', cityType: '京东物流', fromType: '京东超市', },
+]
 const tabs = [
   { id: 1, name: '心选秒杀', tag: 'HOT' },
   { id: 2, name: '进口好物', tag: 'NEW' },
   { id: 3, name: '其他推荐' }
 ];
+// 查看详情页
 
+
+const goToDetail = (item) => {
+  router.push({
+    name: 'DetailProduct',
+    params: { id: item.id }, // 确保item有id属性
+    query: {
+      title: item.title,
+      price: item.price,
+      image: item.url,
+      cityType: item.cityType,
+      fromType: item.fromType
+    }
+  })
+}
+
+const addToCart = (product, event) => {
+  if (event) {
+    event.stopPropagation() // 阻止事件冒泡
+  }
+
+  // 使用store添加商品
+  cartStore.addItem(product)
+
+  ElMessage.success({
+    message: '已加入购物车',
+    duration: 1000,
+    customClass: 'jd-message'
+  });
+
+  if (event && event.target) {
+    event.target.classList.add('animate');
+    setTimeout(() => {
+      event.target.classList.remove('animate');
+    }, 500);
+  }
+}
 const handleTabChange = (tabId) => {
   activeTab.value = tabId;
 };
+// 使用购物车store
+const cartStore = useCartStore()
+
+
 </script>
 
 <style lang="scss" scoped>
@@ -60,7 +132,7 @@ const handleTabChange = (tabId) => {
   $text-light: #666;
   $border-color: #f0f0f0;
   $tag-bg: #fff0f0;
-padding: 30px;
+  padding: 30px;
   width: 100%;
   margin: 0 auto;
   box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.05);
@@ -134,22 +206,102 @@ padding: 30px;
 
     .grid-container {
       display: grid;
-      grid-template-columns: repeat(5, 1fr); /* 5列 */
-      grid-auto-rows: 250px; /* 自动行高 */
-      gap: 15px; /* 间距 */
-    .grid-item {
-      background: #f8f8f8;
-      border-radius: 6px;
-      padding: 15px;
-      text-align: center;
-      height: 250px;
-      /* 固定高度 */
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.3s;
+      grid-template-columns: repeat(5, 1fr);
+      /* 5列 */
+      grid-auto-rows: 380px;
+      /* 自动行高 */
+      gap: 15px;
+
+      /* 间距 */
+      .grid-item {
+        background: #f8f8f8;
+        border-radius: 6px;
+        padding: 15px;
+        // text-align: center;
+        height: 300px;
+        /* 固定高度 */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        margin-top: 20px;
+
+        img {
+          width: 240px;
+          height: 240px;
+        }
+
+        p {
+          /* 核心省略号样式 */
+          display: -webkit-box;
+          -webkit-line-clamp: 2;
+          -webkit-box-orient: vertical;
+          overflow: hidden;
+          text-overflow: ellipsis;
+
+          /* 尺寸控制 */
+          width: 100%;
+          /* 必须设置 */
+          min-height: 3em;
+          /* 改用min-height代替固定height */
+          line-height: 1.5em;
+          /* 行高 */
+
+          /* 布局修正 */
+          margin: 8px 0;
+          word-break: break-word;
+          /* 更合理的换行方式 */
+
+          /* 视觉样式 */
+          font-size: 16px;
+          color: #333;
+        }
+
+        .group_type {
+          display: flex;
+          justify-content: flex-start;
+          width: 100%;
+          gap: 10px;
+
+          .cityType {
+            color: #e4393c;
+            border: 1px solid lightcoral;
+          }
+
+          .fromType {
+            color: rgb(76, 200, 161);
+            border: 1px solid rgb(76, 200, 161);
+          }
+
+        }
+
+        .group_add {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          /* 垂直居中 */
+          width: 100%;
+
+          .price {
+            font-size: 24px;
+            color: rgb(255, 33, 51);
+            font-weight: bold;
+          }
+
+          .add {
+            color: rgb(255, 82, 98);
+            width: 30px;
+            height: 30px;
+            border-radius: 100px;
+            text-align: center;
+            background-color: rgb(255, 235, 241);
+            cursor: pointer;
+          }
+        }
+
+      }
     }
-  }
+
     .content-section {
       min-height: 300px;
 
