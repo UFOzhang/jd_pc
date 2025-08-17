@@ -5,7 +5,7 @@
       <span class="welcome-text">中国大陆版 - by |</span>
       <a href="#" class="auth-link" @click.prevent="handleLoginClick">你好，<span>请登录</span></a>
       <span class="divider">|</span>
-      <a href="#" class="auth-link">免费注册</a>
+      <a href="#" class="auth-link" @click="goRegister">免费注册</a>
       <a href="#" class="enterprise-link"> | 切换至企业版</a>
     </div>
 
@@ -24,13 +24,17 @@
 <script setup>
 import { ref } from 'vue';
 import LoginDialog from '@/components/login/LoginDialog.vue';
+import router from '@/router';
 const dialogVisible = ref(false);
 
 const handleLoginClick = () => {
   dialogVisible.value = true;
 };
 
-
+//注册
+const goRegister=()=>{
+  router.push('./register')
+}
 
 const navItems = ref([
   { text: '购物车', link: '#', icon: 'iconfont icon-cart' },
