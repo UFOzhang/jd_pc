@@ -431,9 +431,9 @@ const selectCategory = (id) => {
         background-color: rgb(247, 248, 252);
         border-radius: 5px;
 
-        .item3-1 {
-          // background-color: #866161;
-        }
+        // .item3-1 {
+        //   // background-color: #866161;
+        // }
 
         .top-header {
           grid-column: span 3;

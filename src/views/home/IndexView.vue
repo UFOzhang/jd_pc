@@ -23,11 +23,11 @@ import AllProducts from './components/AllProducts.vue'
 // 在这里写 SCSS 样式
 .home-container{
   height: 100vh;
-  .left-section{
+//   .left-section{
 
-  }
-.right-section{
+//   }
+// .right-section{
 
-}
+// }
 }
 </style>
