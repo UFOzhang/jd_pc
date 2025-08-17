@@ -12,7 +12,6 @@
       <transition name="fade" mode="out-in">
         <div v-show="activeTab === 1" class="content-section">
           <h3>心选秒杀专区</h3>
-          <!-- 修正后的网格布局 -->
           <div class="grid-container">
             <div class="grid-item" v-for="(item, index) in 15" :key="index">
               {{ index + 1 }}

@@ -14,32 +14,53 @@
       <!-- 热词放在搜索框下方 -->
       <div class="hot-search">
 
-        <a v-for="(item, index) in hotKeywords"
-           :key="index"
-           href="#"
-           @click.prevent="handleHotSearch(item)">
+        <a v-for="(item, index) in hotKeywords" :key="index" href="#" @click.prevent="handleHotSearch(item)">
           {{ item }}
         </a>
       </div>
     </div>
 
-    <button class="jd-ai">
+    <button class="jd-ai"  @click="handleAiClick">
       <img src="../../../assets/imgs/search/ai_chat.png" alt="">
       <span>京言AI</span>
     </button>
-    <a class="promo_lk"  @click="goLogin" target="_blank" clstag="h|keycount|head|adbtn_01" aria-label="推广位"
+    <a class="promo_lk" @click="goLogin" target="_blank" clstag="h|keycount|head|adbtn_01" aria-label="推广位"
       style="background-image: url(&quot;//m.360buyimg.com/babel/jfs/t1/306335/9/4387/173406/004f0601F093ecfc9/aed6fb3f8a6871b2.gif&quot;); background-size: cover;">
     </a>
+    <!-- AI对话框 -->
+    <AiDialog v-model="aiDialogVisible"/>
+    <!-- 登录对话框 -->
+    <LoginDialog v-model="loginDialogVisible" @login-success="onLoginSuccess" />
   </div>
 </template>
 
 <script setup>
 import router from '@/router';
 import { ref } from 'vue';
+import { useAuthStore } from '@/stores/auth'
+// 引入组件
+import AiDialog from './AiDialog.vue'
+import LoginDialog from '@/components/login/LoginDialog.vue'
+const authStore = useAuthStore()
+const aiDialogVisible = ref(false)
+const loginDialogVisible = ref(false)
+const handleAiClick = () => {
+  if (authStore.isAuthenticated) {
+    // 已登录，直接打开AI对话框
+    aiDialogVisible.value = true
+  } else {
+    // 未登录，弹出登录框
+    loginDialogVisible.value = true
+  }
+}
 
+const onLoginSuccess = () => {
+  // 登录成功后自动打开AI对话框
+  aiDialogVisible.value = true
+}
 // 新增热门搜索数据
 const hotKeywords = ref(['夏季清仓低至五折', '京东奢品 低至2折', '浪浪山小妖怪']);
-const goLogin=()=>{
+const goLogin = () => {
   router.push('/login')
 }
 const handleHotSearch = (keyword) => {
@@ -51,9 +72,12 @@ const handleHotSearch = (keyword) => {
 <style scoped lang="scss">
 .search-container {
   display: flex;
-  align-items: flex-start; /* 改为顶部对齐 */
-  height: auto; /* 改为自适应高度 */
-  padding: 15px 30px; /* 增加上下内边距 */
+  align-items: flex-start;
+  /* 改为顶部对齐 */
+  height: auto;
+  /* 改为自适应高度 */
+  padding: 15px 30px;
+  /* 增加上下内边距 */
   background: #fff;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
 
@@ -119,7 +143,8 @@ const handleHotSearch = (keyword) => {
     margin-top: 8px;
     font-size: 12px;
     line-height: 1.5;
-    white-space: nowrap; /* 防止换行 */
+    white-space: nowrap;
+    /* 防止换行 */
 
     span {
       color: #999;

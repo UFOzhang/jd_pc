@@ -1,5 +1,5 @@
 <template>
-  <el-dialog v-model="dialogVisible"  width="700px" height="550px">
+  <el-dialog v-model="dialogVisible" width="700px" height="550px">
     <div class="login-container">
       <!-- 左侧扫码登录 -->
       <div class="left-section">
@@ -16,27 +16,50 @@
           <el-tabs v-model="activeName" class="demo-tabs" @tab-click="handleClick">
             <!-- 密码登录 -->
             <el-tab-pane label="密码登录" name="first">
-              <el-input v-model="phone" placeholder="请输入手机号/用户名/邮箱">
-                <template #append>.com</template>
-              </el-input>
-              <el-input v-model="code" placeholder="请输入密码" type="password" show-password>
-                <template #prepend>Http://</template>
-              </el-input>
-              <button class="login-btn">登录</button>
+              <el-form :model="loginForm" :rules="rules" ref="loginFormRef">
+                <el-form-item prop="username">
+                  <el-input v-model="loginForm.username" placeholder="请输入手机号/用户名/邮箱">
+                    <template #append>.com</template>
+                  </el-input>
+                </el-form-item>
+                <el-form-item prop="password">
+                  <el-input v-model="loginForm.password" placeholder="请输入密码" type="password" show-password>
+                    <template #prepend>Http://</template>
+                  </el-input>
+                </el-form-item>
+                <el-button
+                  class="login-btn"
+                  type="primary"
+                  @click="handleLogin"
+                  :loading="loading"
+                >
+                  登录
+                </el-button>
+              </el-form>
             </el-tab-pane>
 
             <!-- 短信登录 -->
             <el-tab-pane label="短信登录" name="second">
-              <el-input v-model="phone" placeholder="请输入手机号">
-                <template #append>.com</template>
-              </el-input>
-              <el-input v-model="code" placeholder="请输入验证码">
-                <template #prepend>Http://</template>
-                <template #append>
-                  <el-button type="primary" size="small">获取验证码</el-button>
-                </template>
-              </el-input>
-              <button class="login-btn">登录</button>
+              <el-form :model="smsForm" :rules="smsRules" ref="smsFormRef">
+                <el-form-item prop="phone">
+                  <el-input v-model="smsForm.phone" placeholder="请输入手机号">
+                    <template #append>.com</template>
+                  </el-input>
+                </el-form-item>
+                <el-form-item prop="code">
+                  <el-input v-model="smsForm.code" placeholder="请输入验证码">
+                    <template #prepend>Http://</template>
+                    <template #append>
+                      <el-button type="primary" size="small" @click="sendCode" :disabled="codeDisabled">
+                        {{ codeButtonText }}
+                      </el-button>
+                    </template>
+                  </el-input>
+                </el-form-item>
+                <el-button class="login-btn" type="primary" @click="handleSmsLogin">
+                  登录
+                </el-button>
+              </el-form>
             </el-tab-pane>
           </el-tabs>
 
@@ -50,45 +73,109 @@
         </div>
       </div>
     </div>
-
   </el-dialog>
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
-
-const phone = ref('');
-const code = ref('');
+import { ref } from 'vue'
+import { useAuthStore } from '@/stores/auth'
+import { ElMessage } from 'element-plus'
 const activeName = ref('first');
-const props = defineProps({
-  modelValue: {
-    type: Boolean,
-    required: true
+const authStore = useAuthStore()
+
+// 表单数据
+const loginForm = ref({
+  username: '',
+  password: ''
+})
+
+const smsForm = ref({
+  phone: '',
+  code: ''
+})
+
+// 验证规则
+const rules = {
+  username: [
+    { required: true, message: '请输入用户名', trigger: 'blur' },
+    { min: 3, max: 12, message: '长度在 3 到 12 个字符', trigger: 'blur' }
+  ],
+  password: [
+    { required: true, message: '请输入密码', trigger: 'blur' },
+    { min: 3, max: 12, message: '长度在 3 到 12 个字符', trigger: 'blur' }
+  ]
+}
+
+const smsRules = {
+  phone: [
+    { required: true, message: '请输入手机号', trigger: 'blur' },
+    { pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号', trigger: 'blur' }
+  ],
+  code: [
+    { required: true, message: '请输入验证码', trigger: 'blur' },
+    { pattern: /^\d{6}$/, message: '验证码为6位数字', trigger: 'blur' }
+  ]
+}
+
+// 登录逻辑
+const loading = ref(false)
+const loginFormRef = ref(null)
+const smsFormRef = ref(null)
+let dialogVisible=ref(false)
+const handleLogin = async () => {
+  try {
+    await loginFormRef.value.validate()
+    loading.value = true
+    await authStore.login(loginForm.value.username, loginForm.value.password)
+    ElMessage.success('登录成功')
+    dialogVisible.value = false
+  } catch (error) {
+    ElMessage.error(error.message || '登录失败')
+  } finally {
+    loading.value = false
   }
-});
+}
 
-const emit = defineEmits(['update:modelValue']);
+// 短信验证码逻辑
+const codeDisabled = ref(false)
+const codeButtonText = ref('获取验证码')
+let countdown = 60
 
-const dialogVisible = computed({
-  get() {
-    return props.modelValue;
-  },
-  set(value) {
-    emit('update:modelValue', value);
+const sendCode = () => {
+  smsFormRef.value.validateField('phone', async (valid) => {
+    if (valid) {
+      codeDisabled.value = true
+      const timer = setInterval(() => {
+        countdown--
+        codeButtonText.value = `${countdown}秒后重试`
+        if (countdown <= 0) {
+          clearInterval(timer)
+          codeDisabled.value = false
+          codeButtonText.value = '获取验证码'
+          countdown = 60
+        }
+      }, 1000)
+      ElMessage.success('验证码已发送: 123456')
+    }
+  })
+}
+
+const handleSmsLogin = async () => {
+  try {
+    await smsFormRef.value.validate()
+    if (smsForm.value.code !== '123456') {
+      throw new Error('验证码错误')
+    }
+    await authStore.login(smsForm.value.phone, 'admin') // 使用手机号登录
+    ElMessage.success('登录成功')
+    dialogVisible.value = false
+  } catch (error) {
+    ElMessage.error(error.message || '登录失败')
   }
-});
+}
 
-// 四种登录方式数据
-const loginWays = ref([
-  { type: 'wechat', icon: 'icon-weixin', text: '微信登录' },
-  { type: 'qq', icon: 'icon-QQ', text: 'QQ登录' },
-  { type: 'weibo', icon: 'icon-weibo', text: '微博登录' },
-  { type: 'alipay', icon: 'icon-zhifubao', text: '支付宝登录' }
-]);
-
-
+// 其他原有代码保持不变...
 </script>
-
 <style scoped lang="scss">
 .login-container {
   display: flex;

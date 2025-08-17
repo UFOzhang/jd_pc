@@ -13,17 +13,24 @@
       </div>
     </div>
     <div class="center-section">
-      <!-- <div class="icon-sorts" v-for="item in iconSorts" :key="item.id">
-        <i :class="['iconfont', item.icon]"></i>
-        <span>{{ item.sorts }}</span>
-      </div> -->
+      <div class="icon-sorts-container">
+        <div class="icon-sorts" v-for="item in iconSorts" :key="item.id">
+          <i :class="['iconfont', item.icon]"></i>
+          <span>{{ item.sorts }}</span>
+        </div>
+      </div>
       <div class="coursel-container">
         <div class="item1" style="background-color: #fff;">
           <!-- 轮播图 -->
           <el-carousel height="130px">
-            <el-carousel-item v-for="item in courselImgs" :key="item">
-
-              <img :src="item.url" alt="">
+            <el-carousel-item v-for="(item, index) in courselImgs" :key="index">
+              <div class="carousel-content">
+                <img :src="item.url" alt="">
+                <div class="carousel-text">
+                  <h3>{{ item.title || '默认标题' }}</h3>
+                  <p>{{ item.desc || '默认描述文字' }}</p>
+                </div>
+              </div>
             </el-carousel-item>
           </el-carousel>
         </div>
@@ -39,13 +46,13 @@
             <span class="subtitle">{{ item.subtitle }}</span>
           </div>
         </div>
-        <div class="item3" >
-
+        <div class="item3">
           <div class="items" v-for="(item, index) in item3s" :key="index">
-              <div class="item3-2"></div>
-              <h4>{{ item.title }}</h4>
-              <img :src="item.url" alt="">
-              <p>{{ item.text }}</p>
+
+            <div class="item3-2"></div>
+            <h4>{{ item.title }}</h4>
+            <img :src="item.url" alt="">
+            <p>{{ item.text }}</p>
           </div>
         </div>
         <div class="item4">
@@ -106,10 +113,18 @@ import climg1 from '../../../assets/imgs/product_sorts/coursels/img1.png'
 import climg2 from '../../../assets/imgs/product_sorts/coursels/img2.png'
 
 const courselImgs = [
-  { url: climg1 },
-  { url: climg2 },
-
-
+  {
+    url: climg1,
+    title: "热门促销",
+    desc: "限时5折起",
+    textPosition: "left" // 控制文字位置
+  },
+  {
+    url: climg2,
+    title: "新品上市",
+    desc: "抢先体验",
+    textPosition: "right"
+  }
 ]
 const categories = ref([
   { id: 1, name: '手机 / 运营商 / 数码' },
@@ -125,13 +140,16 @@ const categories = ref([
   { id: 11, name: '食品 / 酒类 / 生鲜 / 特产' }
 ]);
 
-// const iconSorts = ref([
-//   { id: 1, icon: 'icon-cellular-phone-replenishing', sorts: '手机馆' },
-//   { id: 2, icon: 'icon-cellular-phone-replenishing', sorts: '手机馆' },
-//   { id: 3, icon: 'icon-cellular-phone-replenishing', sorts: '手机馆' },
-//   { id: 4, icon: 'icon-cellular-phone-replenishing', sorts: '手机馆' },
-//   { id: 5, icon: 'icon-cellular-phone-replenishing', sorts: '手机馆' }
-// ]);
+const iconSorts = ref([
+  { id: 1, icon: 'icon-cellular-phone-replenishing', sorts: '手机馆' },
+  { id: 2, icon: 'icon-cellular-phone-replenishing', sorts: '手机馆' },
+  { id: 3, icon: 'icon-cellular-phone-replenishing', sorts: '手机馆' },
+  { id: 4, icon: 'icon-cellular-phone-replenishing', sorts: '手机馆' },
+  { id: 5, icon: 'icon-cellular-phone-replenishing', sorts: '手机馆' },
+  { id: 6, icon: 'icon-cellular-phone-replenishing', sorts: '手机馆' },
+  { id: 7, icon: 'icon-cellular-phone-replenishing', sorts: '手机馆' },
+  { id: 8, icon: 'icon-cellular-phone-replenishing', sorts: '手机馆' }
+]);
 
 const promoItems = [
   { id: 1, mainText: '享优惠', subText: '优惠券' },
@@ -159,10 +177,15 @@ const item2s = [
 ]
 import live_house from '../../../assets/imgs/product_sorts/live_house.png'
 import new_product from '../../../assets/imgs/product_sorts/new_product.png'
-const item3s=[
- {url:new_product,text:'京东直播',title:'主播精选'},
-  {url:live_house,text:'抢先体验',title:'￥1999'}
+const item3s = [
+  { url: new_product, text: '京东直播', title: '主播精选' },
+  { url: live_house, text: '抢先体验', title: '￥1999' }
 ]
+// const item3_1 = [
+//   { icon: 'icon-gou', text: '重磅新品' },
+//   { icon: 'icon-gou', text: '重磅新品' },
+//   { icon: 'icon-gou', text: '重磅新品' },
+// ]
 import nimg1 from '../../../assets/imgs/product_sorts/shop_product1.png'
 import nimg2 from '../../../assets/imgs/product_sorts/shop_product2.png'
 const item4s = [
@@ -242,13 +265,40 @@ const selectCategory = (id) => {
     }
   }
 
+
+
   .center-section {
     flex: 0.6;
     display: flex;
-    gap: 25px;
-    background: #fff;
+    gap: 15px;
+    flex-direction: column;
     border-radius: 4px;
-    padding: 15px;
+
+    .icon-sorts-container {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 0x; // 设置间距
+      background-color: rgb(247, 248, 252);
+    }
+
+    .icon-sorts {
+      display: flex;
+      align-items: center; // 垂直居中
+      cursor: pointer;
+      padding: 5px 10px;
+      border-radius: 4px;
+
+      // .iconfont {
+      //   font-size: 20px;
+      //   color: #e4393c; // 京东红
+      // }
+
+      span {
+        font-size: 14px;
+        color: #333;
+        white-space: nowrap; // 防止文字换行
+      }
+    }
 
     .coursel-container {
       display: grid;
@@ -257,7 +307,66 @@ const selectCategory = (id) => {
       gap: 10px;
 
       .item1 {
-        border-radius: 5px;
+
+        .carousel-content {
+          position: relative;
+          width: 100%;
+          height: 100%;
+
+          img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 5px;
+          }
+
+          .carousel-text {
+            position: absolute;
+            bottom: 30px;
+            left: 30px;
+            color: white;
+            max-width: 60%;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.8);
+
+            &[data-position="right"] {
+              left: auto;
+              right: 30px;
+              text-align: right;
+            }
+
+            &[data-position="center"] {
+              left: 50%;
+              transform: translateX(-50%);
+              text-align: center;
+              width: 80%;
+            }
+
+            h3 {
+              font-size: 22px;
+              font-weight: bold;
+              margin-bottom: 10px;
+            }
+
+            p {
+              font-size: 16px;
+              margin-bottom: 15px;
+            }
+
+            .carousel-btn {
+              padding: 6px 15px;
+              background: rgba(255, 255, 255, 0.2);
+              border: 1px solid white;
+              color: white;
+              border-radius: 20px;
+              cursor: pointer;
+              transition: all 0.3s;
+
+              &:hover {
+                background: rgba(255, 255, 255, 0.4);
+              }
+            }
+          }
+        }
       }
 
       .item2 {
@@ -310,17 +419,21 @@ const selectCategory = (id) => {
           .subtitle {
             font-size: 12px;
             color: #ff0f23;
-            margin-top: 5px; // 调整这个值控制间距
+            margin-top: -10px; // 调整这个值控制间距
           }
         }
       }
 
       .item3 {
         display: grid;
-        grid-template-columns: 70% 30% ;
-        grid-template-rows:100%;
+        grid-template-columns: 70% 30%;
+        grid-template-rows: 100%;
         background-color: rgb(247, 248, 252);
         border-radius: 5px;
+
+        .item3-1 {
+          // background-color: #866161;
+        }
 
         .top-header {
           grid-column: span 3;
@@ -409,18 +522,22 @@ const selectCategory = (id) => {
   .right-section {
     flex: 0.2;
     background: rgb(255, 247, 248);
-    border-radius: 4px;
-    padding: 15px;
+    border-radius: 5px;
+    min-width: 230px; // 设置最小宽度防止内容挤压
+    max-width: 280px; // 设置最大宽度防止过宽
+    padding: 10px;
+    width: 100%;
 
     .login-form {
       display: flex;
       align-items: center;
       flex-direction: column;
-      height: 130px;
+      height: auto;
+
 
       .title {
         font-weight: bold;
-        font-size: 18px;
+        font-size: 14px;
       }
 
       img {
@@ -453,17 +570,16 @@ const selectCategory = (id) => {
     .others {
       display: flex;
       flex-direction: column;
-      gap: 15px;
-      padding: 15px;
-      background: #fff;
+      gap: 5px;
+      padding: 10px;
+      background: rgb(247, 248, 252);
       border-radius: 4px;
-      margin-top: 15px;
 
       .promo-section {
         display: grid;
         grid-template-columns: repeat(4, 1fr);
         gap: 10px;
-        padding-bottom: 15px;
+        padding-bottom: 10px;
         border-bottom: 1px solid #f0f0f0;
 
         .promo-item {
@@ -472,11 +588,7 @@ const selectCategory = (id) => {
           align-items: center;
           text-align: center;
           cursor: pointer;
-          transition: all 0.2s;
-
-          &:hover {
-            transform: translateY(-3px);
-          }
+          width: 20px;
 
           .main-text {
             font-size: 14px;
@@ -486,7 +598,7 @@ const selectCategory = (id) => {
           }
 
           .sub-text {
-            font-size: 12px;
+            font-size: 10px;
             color: #666;
           }
         }
@@ -495,7 +607,7 @@ const selectCategory = (id) => {
       .quick-access {
         display: grid;
         grid-template-columns: repeat(4, 1fr);
-        gap: 10px;
+        gap: 5px;
 
         .access-item {
           display: flex;
@@ -505,15 +617,11 @@ const selectCategory = (id) => {
           cursor: pointer;
           transition: all 0.3s;
 
-          &:hover {
-            transform: translateY(-3px);
-          }
-
           .icon {
-            font-size: 24px;
+            font-size: 18px;
             margin-bottom: 5px;
-            width: 40px;
-            height: 40px;
+            width: 20px;
+            height: 20px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -523,7 +631,7 @@ const selectCategory = (id) => {
           }
 
           .text {
-            font-size: 12px;
+            font-size: 10px;
             color: #333;
             text-align: center;
           }
